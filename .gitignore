@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.env
+__pycache__/
+*.pyc
+venv/
+.venv/
+data/
+.idea/
+.vscode/
+*.log
+.DS_Store
+package-lock.json
+yarn.lock

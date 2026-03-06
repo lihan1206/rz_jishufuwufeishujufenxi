@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: tsf-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: tsf_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: tsf-backend
+    restart: always
+    environment:
+      DATABASE_URL: mysql+pymysql://root:root@db:3306/tsf_db
+      PORT: 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: tsf-frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
